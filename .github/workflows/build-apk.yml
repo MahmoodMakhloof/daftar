@@ -1,0 +1,86 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version name (e.g. 1.0.1)'
+        required: false
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate TWA project
+        env:
+          APP_VERSION: ${{ github.event.inputs.version || '1.0.0' }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          npm init -y >/dev/null
+          npm i @bubblewrap/core@1.24.1
+          node generate.mjs
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android.keystore
+            P="$KEYSTORE_PASSWORD"
+          else
+            echo "::warning::No KEYSTORE_B64 secret set - generating a temporary signing key for this build"
+            P=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore android.keystore -alias dafter -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$P" -keypass "$P" -dname "CN=Dafter Mahal, O=Makhloof Studio, C=EG"
+          fi
+          echo "::add-mask::$P"
+          echo "KS_PASS=$P" >> "$GITHUB_ENV"
+          keytool -list -v -keystore android.keystore -storepass "$P" | grep 'SHA256:' | head -1 | sed 's/.*SHA256: //' > sha256.txt
+          echo "Signing SHA-256: $(cat sha256.txt)"
+
+      - name: Build release APK
+        working-directory: twa
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Sign APK
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=$(ls twa/app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -f -p 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks android.keystore --ks-key-alias dafter \
+            --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out dafter-mahal.apk aligned.apk
+          "$BT/apksigner" verify dafter-mahal.apk
+          ls -la dafter-mahal.apk
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"app.dafter.mahal","sha256_cert_fingerprints":["%s"]}}]\n' "$(cat sha256.txt)" > assetlinks.json
+          cat assetlinks.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest dafter-mahal.apk assetlinks.json \
+            --title "دفتر المحل APK (build ${{ github.run_number }})" \
+            --notes "Built from ${{ github.sha }}" --latest
