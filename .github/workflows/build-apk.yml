@@ -17,18 +17,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Generate TWA project
         env:
@@ -36,7 +34,8 @@ jobs:
           APP_VERSION_CODE: ${{ github.run_number }}
         run: |
           npm init -y >/dev/null
-          npm i @bubblewrap/core@1.24.1
+          npm i @bubblewrap/core@latest
+          echo "ANDROID_HOME=$ANDROID_HOME"; ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
           node generate.mjs
 
       - name: Signing key
