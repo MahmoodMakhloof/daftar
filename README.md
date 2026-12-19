@@ -1,9 +1,9 @@
-# دفتر المحل — Android APK
+# دفتر · Daftar — Android APK
 
-بيبني APK لتطبيق [دفتر المحل](https://dafter-mahal.vercel.app/app/) (Trusted Web Activity) بـ GitHub Actions ويرفعه في Release باسم `latest`.
+بيبني APK لتطبيق [دفتر](https://dafter-mahal.vercel.app/app/) (Trusted Web Activity) بـ GitHub Actions ويرفعه في Release باسم `latest`.
 
 - أي push على `main` أو تشغيل يدوي من تبويب **Actions → Build APK → Run workflow** بيبني نسخة جديدة.
-- رابط التحميل الثابت: `https://github.com/MahmoodMakhloof/daftar/releases/download/latest/dafter-mahal.apk`
+- رابط التحميل الثابت: `https://github.com/MahmoodMakhloof/daftar/releases/download/latest/daftar.apk`
 
 ## مفتاح التوقيع (مهم للتحديثات)
 

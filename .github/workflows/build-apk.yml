@@ -69,9 +69,9 @@ jobs:
           IN=$(ls twa/app/build/outputs/apk/release/*.apk | head -1)
           "$BT/zipalign" -f -p 4 "$IN" aligned.apk
           "$BT/apksigner" sign --ks android.keystore --ks-key-alias dafter \
-            --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out dafter-mahal.apk aligned.apk
-          "$BT/apksigner" verify dafter-mahal.apk
-          ls -la dafter-mahal.apk
+            --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out daftar.apk aligned.apk
+          "$BT/apksigner" verify daftar.apk
+          ls -la daftar.apk
           printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"app.dafter.mahal","sha256_cert_fingerprints":["%s"]}}]\n' "$(cat sha256.txt)" > assetlinks.json
           cat assetlinks.json
 
@@ -80,6 +80,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create latest dafter-mahal.apk assetlinks.json \
-            --title "دفتر المحل APK (build ${{ github.run_number }})" \
+          gh release create latest daftar.apk assetlinks.json \
+            --title "دفتر APK (build ${{ github.run_number }})" \
             --notes "Built from ${{ github.sha }}" --latest
