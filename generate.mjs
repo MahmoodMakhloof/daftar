@@ -24,7 +24,7 @@ twa.enableNotifications = false;
 twa.appVersionName = process.env.APP_VERSION || '1.0.0';
 twa.appVersionCode = Number(process.env.APP_VERSION_CODE || 1);
 twa.signingKey = { path: './android.keystore', alias: 'dafter' };
-twa.minSdkVersion = 21;
+twa.minSdkVersion = 24;
 
 const errors = twa.validate?.();
 if (errors) { console.error('manifest invalid:', errors); process.exit(1); }
