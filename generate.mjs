@@ -1,5 +1,7 @@
 // Generates the Android (Trusted Web Activity) project for دفتر المحل with Bubblewrap.
 import { TwaManifest, TwaGenerator, ConsoleLog } from '@bubblewrap/core';
+import Color from 'color';
+const C = Color('#0a2540');
 
 const HOST = 'dafter-mahal.vercel.app';
 const manifestUrl = new URL(`https://${HOST}/app/manifest.json`);
@@ -11,10 +13,10 @@ twa.host = HOST;
 twa.name = 'دفتر المحل';
 twa.launcherName = 'دفتر المحل';
 twa.startUrl = '/app/';
-twa.themeColor = twa.themeColorDark = '#0a2540';
-twa.navigationColor = twa.navigationColorDark = '#0a2540';
-twa.navigationDividerColor = twa.navigationDividerColorDark = '#0a2540';
-twa.backgroundColor = '#0a2540';
+twa.themeColor = twa.themeColorDark = C;
+twa.navigationColor = twa.navigationColorDark = C;
+twa.navigationDividerColor = twa.navigationDividerColorDark = C;
+twa.backgroundColor = C;
 twa.iconUrl = `https://${HOST}/app/icon-512.png`;
 twa.maskableIconUrl = `https://${HOST}/app/icon-maskable.png`;
 twa.orientation = 'portrait';
