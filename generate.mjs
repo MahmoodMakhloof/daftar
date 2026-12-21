@@ -1,7 +1,7 @@
-// Generates the Android (Trusted Web Activity) project for دفتر المحل with Bubblewrap.
+// Generates the Android (Trusted Web Activity) project for دفتر with Bubblewrap.
 import { TwaManifest, TwaGenerator, ConsoleLog } from '@bubblewrap/core';
 import Color from 'color';
-const C = Color('#0a2540');
+const C = Color('#2340e0');
 
 const HOST = 'dafter-mahal.vercel.app';
 const manifestUrl = new URL(`https://${HOST}/app/manifest.json`);
